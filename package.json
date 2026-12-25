@@ -9,6 +9,6 @@
     "build:vercel": "node scripts/write-client-config.js"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC"
+  "author": "adhiraj808",
+  "license": "MIT"
 }
