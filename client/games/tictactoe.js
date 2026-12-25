@@ -1,7 +1,8 @@
-/* Tic-tac-toe: against the computer or two players on one device. */
+/* Tic-tac-toe: against the computer, on one device, or online. */
 (() => {
   const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
   const COLORS = { X: '#ffffff', O: '#ffcf33' };
+  const MISTAKES = { easy: 0.45, unbeatable: 0 };
 
   const { h } = Hub;
   const winningLine = b => LINES.find(([i, j, k]) => b[i] && b[i] === b[j] && b[i] === b[k]);
@@ -35,95 +36,49 @@
     return any(rated.filter(m => m.result === best)).i;
   }
 
-  function mount(s) {
-    let board, turn, first, over, tally, computer, mistakes, timer;
+  function play(s) {
+    const { match } = s;
+    const solo = match.mode === 'solo', online = match.mode === 'online';
+    const people = { X: match.players[0], O: solo ? { name: 'Computer' } : match.players[1] };
+    const board = Array(9).fill(null);
+    let turn = match.round % 2 ? 'X' : 'O'; // take turns starting
+    let over = false;
 
-    const cells = Array.from({ length: 9 }, (_, i) =>
-      h('button', { class: 'ttt-cell', type: 'button', onclick: () => pick(i) }));
-    const grid = h('div', { class: 'ttt', role: 'group', 'aria-label': 'Board' }, ...cells);
-    s.stage.append(grid);
+    const cells = board.map((_, i) => h('button', { class: 'ttt-cell', type: 'button', onclick: () => pick(i) }));
+    s.stage.append(h('div', { class: 'ttt', role: 'group', 'aria-label': 'Board' }, cells));
 
-    function showMenu() {
-      clearTimeout(timer);
-      board = Array(9).fill(null);
-      over = true;
-      render();
-      s.info('');
-      s.hint('');
-      const start = (vsComputer, chance) => () => {
-        computer = vsComputer;
-        mistakes = chance;
-        tally = { X: 0, O: 0, draws: 0 };
-        first = 'X';
-        newRound();
-      };
-      s.overlay({
-        title: 'Tic-tac-toe',
-        content: h('div', { class: 'stack' },
-          h('p', { class: 'group-label' }, 'Play the computer'),
-          h('div', { class: 'choices' },
-            h('button', { class: 'btn-coin', type: 'button', onclick: start(true, 0.45) }, 'Easy'),
-            h('button', { class: 'btn-coin', type: 'button', onclick: start(true, 0) }, 'Unbeatable')),
-          h('p', { class: 'group-label' }, 'Play a friend'),
-          h('button', { class: 'btn-plain', type: 'button', onclick: start(false, 0) }, 'Same device'))
-      });
-    }
-
-    const nameOf = mark => (computer ? (mark === 'X' ? 'You' : 'Computer') : mark);
-
-    function newRound() {
-      clearTimeout(timer);
-      board = Array(9).fill(null);
-      over = false;
-      turn = first;
-      s.closeOverlay();
-      nextTurn();
-    }
+    const myTurn = () => (solo ? turn === 'X' : !online || people[turn].you);
 
     function nextTurn() {
       render();
-      showTally();
-      if (computer) {
-        s.hint(turn === 'X' ? 'Your turn. You are X.' : 'The computer is thinking.');
-        if (turn === 'O') timer = setTimeout(() => place(chooseMove(board, mistakes)), 450);
-      } else {
-        s.hint(`${turn} to play.`);
-      }
+      const mark = `You are ${people.X.you ? 'X' : 'O'}.`;
+      if (match.mode === 'duo') s.hint(`${people[turn].name} (${turn}) to play.`);
+      else s.hint(myTurn() ? `Your turn. ${mark}` : `${people[turn].name} is thinking. ${mark}`);
+      if (solo && turn === 'O') s.later(0.45, () => s.emit({ k: 'mark', i: chooseMove(board, MISTAKES[match.level]) }));
     }
 
     function pick(i) {
-      if (over || board[i] || (computer && turn === 'O')) return;
-      place(i);
+      if (!s.blocked && !over && !board[i] && myTurn()) s.emit({ k: 'mark', i });
     }
 
-    function place(i) {
-      board[i] = turn;
+    s.onMessage((from, d) => {
+      if (d.k !== 'mark' || over || board[d.i] !== null || (online && from !== people[turn].id)) return;
+      board[d.i] = turn;
       const line = winningLine(board);
       if (!line && free(board).length) {
         turn = turn === 'X' ? 'O' : 'X';
         return nextTurn();
       }
       over = true;
-      if (line) tally[turn]++; else tally.draws++;
-      first = first === 'X' ? 'O' : 'X'; // take turns starting
-      const winner = turn;
-      showTally();
-      s.hint('');
-      s.updateButtons();
+      s.hint();
       render(line);
       // A moment to see the winning line before the card covers it.
-      timer = setTimeout(() => s.overlay({
-        title: !line ? 'Draw' : computer ? (winner === 'X' ? 'You win' : 'Computer wins') : `${winner} wins`,
-        buttons: [
-          { label: 'Next round', onClick: newRound },
-          { label: 'Change mode', onClick: showMenu }
-        ]
-      }), 900);
-    }
-
-    function showTally() {
-      s.info(`${nameOf('X')} ${tally.X}, ${nameOf('O')} ${tally.O}, ${tally.draws} drawn`);
-    }
+      const winner = line && people[turn];
+      s.later(0.9, () => (online
+        ? s.out(winner?.you ? 1 : 0)
+        : s.finish({ title: !line ? 'Draw' : solo && turn === 'X' ? 'You win' : `${winner.name} wins` })));
+    });
+    s.onGone(() => { if (!over) s.out(1); });
 
     function render(line = []) {
       cells.forEach((cell, i) => {
@@ -132,18 +87,12 @@
         cell.style.color = mark ? COLORS[mark] : '';
         cell.classList.toggle('won', line.includes(i));
         cell.disabled = over;
-        cell.setAttribute('aria-label',
-          `Row ${Math.floor(i / 3) + 1}, column ${(i % 3) + 1}: ${mark || 'empty'}`);
+        cell.setAttribute('aria-label', `Row ${Math.floor(i / 3) + 1}, column ${(i % 3) + 1}: ${mark || 'empty'}`);
       });
     }
 
-    showMenu();
-
-    return {
-      canRestart: () => !over,
-      restart: newRound,
-      destroy: () => clearTimeout(timer)
-    };
+    nextTurn();
+    return {};
   }
 
   const DEMO = [[4, 'X'], [0, 'O'], [2, 'X'], [6, 'O'], [3, 'X'], [5, 'O'], [8, 'X'], [1, 'O'], [7, 'X']];
@@ -151,10 +100,12 @@
   Hub.register({
     id: 'tictactoe',
     name: 'Tic-tac-toe',
-    about: 'Three in a row against a friend or the computer.',
+    about: 'Three in a row wins. Quick to play with a friend.',
     field: '#a3245f',
+    levels: { easy: 'Easy', unbeatable: 'Unbeatable' },
+    online: { max: 2, rule: 'score', seconds: 600 },
     previewStart: 3,
-    mount,
+    play,
     preview(ctx, w, height, t) {
       ctx.fillStyle = 'rgba(0, 0, 0, .25)';
       ctx.fillRect(0, 0, w, height);

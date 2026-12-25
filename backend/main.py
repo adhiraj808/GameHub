@@ -1,63 +1,43 @@
 import mimetypes
 import sys
-from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
-from pymongo.errors import PyMongoError
 
-from config import BASE_DIR, CLIENT_DIR, CORS_ORIGINS, HOST, PORT
-from database import close_db, connect_db, is_ready
-from routers import auth, leaderboard, matches, scores, stats, ws
+import rooms
+from config import BASE_DIR, CLIENT_DIR, HOST, PORT
 
 # Windows can have the wrong type registered for these, which breaks the page.
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/css", ".css")
 
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    await connect_db()
-    yield
-    await close_db()
-
-
-app = FastAPI(title="Game Hub", version="4.0", lifespan=lifespan)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=CORS_ORIGINS,
-    allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",
-    allow_methods=["GET", "POST"],
-    allow_headers=["Authorization", "Content-Type"],
-)
-
-
-@app.exception_handler(PyMongoError)
-async def database_error(request: Request, exc: PyMongoError):
-    print(f"Database error on {request.url.path}: {type(exc).__name__}: {exc}")
-    return JSONResponse(
-        status_code=503,
-        content={"detail": "The database is not responding. Try again in a moment."},
-    )
+app = FastAPI(title="Game Hub", version="5.0")
+app.add_middleware(GZipMiddleware, minimum_size=500)  # sends the page about four times smaller
 
 
 @app.get("/healthz")
 async def healthz():
-    return {"status": "ok", "database": is_ready()}
+    return {
+        "status": "ok",
+        "rooms": len(rooms.rooms),
+        "players": sum(len(r.players) for r in rooms.rooms.values()),
+    }
 
 
-app.include_router(auth.router)
-app.include_router(scores.router)
-app.include_router(matches.router)
-app.include_router(leaderboard.router)
-app.include_router(stats.router)
-app.include_router(ws.router)
+class Client(StaticFiles):
+    """Browsers ask if a file changed before they use their copy, so nobody gets old and new files mixed."""
+
+    def file_response(self, *args, **kwargs):
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
+app.include_router(rooms.router)
 
 if (CLIENT_DIR / "index.html").exists():
-    app.mount("/", StaticFiles(directory=str(CLIENT_DIR), html=True), name="client")
+    app.mount("/", Client(directory=str(CLIENT_DIR), html=True), name="client")
 
 
 if __name__ == "__main__":

@@ -1,18 +1,25 @@
 # Game Hub
 
-Five browser games in one place: Pong, Snake, Breakout, 2048 and Tic-tac-toe. They work on computers and phones.
+Eight free browser games. Play alone, with a friend on the same device, or online with up to 10 people. No sign-up, and nothing about you is saved.
 
-![The Game Hub home screen, with a card for each game](docs/home.png)
+![The Game Hub home screen, with a card for each game](docs/home.webp)
 
-- **Play straight away.** No account needed.
-- **Save your scores.** Sign in to keep your best scores and join the leaderboards.
-- **Play Pong online.** Host a room and share its 4-digit code.
+| Game | Alone | Same device | Online |
+| --- | --- | --- | --- |
+| **Kart Clash**: grab items, hit the other karts | 5 computer karts | 2 players | Up to 10 |
+| **Truck Chase**: get away from the police, or be the police | As long as you can last | Truck against police | Up to 10 |
+| **Last Shot**: stay in the ring, be the last one standing | 5 computer players | 2 players | Up to 10 |
+| **Pong** | 3 levels | 2 players | 2 |
+| **Snake** | Classic | 2 snakes | Up to 10 |
+| **Breakout** | Classic | Take turns | Race, up to 10 |
+| **2048** | Classic | Take turns | Race, up to 10 |
+| **Tic-tac-toe** | Easy or unbeatable | 2 players | 2 |
 
-The page is plain JavaScript with no build step. The server is Python (FastAPI) with MongoDB.
+It works on phones, tablets and computers, with touch or a keyboard.
 
 ## Run it on your computer
 
-You need [Python](https://www.python.org/downloads/) 3.10 to 3.13 and [Node.js](https://nodejs.org). Python 3.14 does not work yet, because one of the packages doesn't support it.
+You need [Python](https://www.python.org/downloads/) 3.10 to 3.13 and [Node.js](https://nodejs.org).
 
 ```bash
 git clone https://github.com/adhiraj808/game-hub.git
@@ -25,49 +32,36 @@ Then open http://localhost:8000.
 
 `npm run setup` installs the Python packages, so you only run it once. While working on the server, use `npm run dev` instead of `npm start`: it restarts when you change a file in `backend/`.
 
-## Turn on accounts and leaderboards
+## Playing online
 
-These need a MongoDB database. Without one, the server still runs and every game still works.
+1. Pick a game, then **Host online**, and type a name.
+2. Send your friends the 4-digit code, or use **Copy link**.
+3. Press **Start** when everyone is in.
 
-1. Create a free database at [MongoDB Atlas](https://www.mongodb.com/atlas), or install MongoDB on your computer.
-2. Copy `.env.example` to `.env` and set `MONGO_URI` to your database address.
-3. Restart the server. It prints `Connected to MongoDB`.
+The host can change the game between rounds without anyone leaving. If the host leaves, the next player takes over. The room disappears when the last person leaves.
 
-### Settings
-
-All of these go in `.env`, and all are optional.
-
-| Name | What it does | If you leave it out |
-| --- | --- | --- |
-| `MONGO_URI` | Address of your MongoDB database | `mongodb://localhost:27017` |
-| `DB_NAME` | Database name | `pong_db` |
-| `JWT_SECRET` | Keeps sign-ins secure. Use a long random text. | One is created and kept in `backend/.jwt_secret` |
-| `CORS_ORIGINS` | Other websites that may use this server, separated by commas | Only pages on this computer |
-| `HOST`, `PORT` | Where the server listens | `0.0.0.0`, `8000` |
+Keep the game on screen while you play. If you switch away for more than 8 seconds, you are out of that round, because browsers freeze hidden tabs. To try it on your own, use two windows side by side, not two tabs.
 
 ## Controls
 
 | Game | Keyboard and mouse | Touch |
 | --- | --- | --- |
-| Pong | W and S, or the up and down arrows. With two players, left uses W and S and right uses the arrows. | Drag up and down |
-| Snake | Arrow keys or W A S D | Swipe |
+| Kart Clash | W A S D or arrows to drive that way, Space to use an item | Joystick to drive, round button to use an item |
+| Truck Chase | W A S D or arrows to drive that way | Joystick |
+| Last Shot | W A S D to move, mouse to aim and shoot. Without a mouse, Space shoots whoever is in front of you. | Joystick to move. You shoot by yourself when someone is in sight. The round button shoots faster, and you can drag it to aim. |
+| Pong | Mouse, W and S, or the up and down arrows | Drag up and down |
+| Snake | Arrows or W A S D | Swipe |
 | Breakout | Mouse, or the left and right arrows. Click or Space launches the ball. | Drag, then tap to launch |
-| 2048 | Arrow keys or W A S D | Swipe |
+| 2048 | Arrows or W A S D | Swipe |
 | Tic-tac-toe | Click a square | Tap a square |
 
-Esc pauses Pong, Snake and Breakout. Online Pong can't be paused.
-
-### Playing Pong online
-
-One player picks **Host online** and shares the code. The other picks **Join online** and types it in. Both need to have the same server open.
-
-The host's browser runs the match, so the host has to keep the game window visible. To try it on your own, use two windows side by side, not two tabs.
+With two players on one keyboard, player 1 uses W A S D and Space, and player 2 uses the arrows and Enter. On a touch screen, each player has their own half. Kart Clash, Truck Chase and Last Shot split the screen. Esc pauses, except online.
 
 ## Put it online
 
 ### Everything on Render
 
-This is the simplest way. Create a new Web Service from this repository:
+This is the simplest way, and the free plan is enough. Create a new Web Service from this repository:
 
 | Setting | Value |
 | --- | --- |
@@ -75,70 +69,68 @@ This is the simplest way. Create a new Web Service from this repository:
 | Build command | `pip install -r backend/requirements.txt` |
 | Start command | `python backend/main.py` |
 | Health check path | `/healthz` |
-| Environment variables | `MONGO_URI` and `JWT_SECRET` |
 
-The `.python-version` file makes Render use Python 3.12. Keep it: Render's own default is 3.14, which doesn't work yet.
+There is nothing else to set. On the free plan the server sleeps when nobody is playing, so the first visitor waits for it to wake up.
 
-Always set `JWT_SECRET` here. Without it, everyone is signed out each time the server is redeployed.
+Run only one copy of the server. Rooms live in its memory, so two copies would not see each other's rooms.
 
-### Page on Vercel, server on Render
+### The page somewhere else
 
-1. Set up the server on Render as above, and also set `CORS_ORIGINS` to your Vercel address, such as `https://my-hub.vercel.app`.
+The page is plain files, so it can also be hosted on its own, for example on Vercel. Online play still needs the server.
+
+1. Set up the server on Render as above.
 2. On Vercel, set the environment variable `PONG_SERVER_URL` to your Render address.
 3. Set the build command to `npm run build:vercel` and the output directory to `.`
+
+### Settings
+
+All are optional. On your computer they go in a file called `.env`. Copy `.env.example` to start one.
+
+| Name | What it does | If you leave it out |
+| --- | --- | --- |
+| `PORT` | Where the server listens | `8000` |
+| `MAX_PLAYERS_PER_ROOM` | Most people in one room | `10` |
+| `MAX_ROOMS` | Most rooms open at once | `200` |
 
 ## If something goes wrong
 
 | What you see | What to do |
 | --- | --- |
 | `No module named 'fastapi'` | Run `npm run setup`. |
-| `MongoDB is not available` | The games still work. For accounts, check `MONGO_URI` in `.env`. On Atlas, also allow your IP address under Network Access. |
 | The port is already in use | Another program is using port 8000. Put `PORT=8001` in `.env` and open http://localhost:8001. |
-| `Can't reach the server` on the page | The server has stopped, or `client/config.js` points to the wrong address. |
-| Online Pong says it is waiting for the host | The host's game window is hidden or minimised. |
+| "Can't reach the game server" | The server has stopped, or `client/config.js` has the wrong address. |
+| "No room has that code" | The code is wrong, or everyone left and the room is gone. |
+| "Waiting for the other player" in Pong | Their game window is hidden or minimised. |
 
 ## How it is organised
 
 ```text
 client/                 the page
   index.html
-  script.js             navigation, accounts, scores, pause and game-over screens
+  script.js             home screen, menus, rounds, online rooms
+  online.js             the connection to the server
+  arena.js              driving, walls and controls for the games seen from above
   style.css
   config.js             the server's address, only needed if it is hosted elsewhere
   games/                one file per game
 backend/                the server
   main.py               starts it
+  rooms.py              online rooms
   config.py             reads the settings
-  database.py           connects to MongoDB
-  games.py              which games keep a high score
-  routers/              accounts, scores, leaderboards, stats, online Pong
 docs/adding-a-game.md   how to add your own game
 scripts/                sets the server address for Vercel
 server/server.js        the old Node server, no longer used
 ```
 
+There is no build step and no database.
+
 ### Add your own game
 
-Each game is one file. [Adding a game](docs/adding-a-game.md) walks through a complete example.
-
-### API
-
-The server lists every request it accepts at http://localhost:8000/docs.
-
-| Request | What it does | Sign-in needed |
-| --- | --- | --- |
-| `POST /api/auth/register` | Create an account | No |
-| `POST /api/auth/login` | Sign in | No |
-| `GET /api/leaderboard?game=snake` | Top players of a game | No |
-| `POST /api/scores` | Save a score | Yes |
-| `GET /api/stats/me` | Your best scores and Pong record | Yes |
-| `GET /api/matches/history` | Your online Pong matches | Yes |
-| `GET /healthz` | Whether the server and database are up | No |
-| `/ws` | WebSocket for online Pong | No |
+Each game is one file. [Adding a game](docs/adding-a-game.md) walks through a complete example that also works online.
 
 ### Can players cheat?
 
-Snake, Breakout and 2048 run in the player's browser, so the server can only refuse scores that are impossible. Someone determined could still send a fake one. In online Pong, the server saves the result, and only for the two players in the room, but it trusts the score the host's browser reports.
+Yes. The games run in the players' browsers, and the server only passes messages along, so someone determined could send a fake score. That is fine for playing with friends. Don't use it for prizes.
 
 ## License
 

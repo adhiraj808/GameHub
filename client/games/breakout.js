@@ -13,26 +13,12 @@
     x: SIDE + col * (BRICK_W + GAP), y: TOP + row * (BRICK_H + GAP), row
   });
 
-  function mount(s) {
-    let bricks, ball, paddleX, balls, level, score, held;
+  function play(s) {
+    let bricks, ball, held, paddleX = W / 2, balls = 3, level = 1, score = 0;
     const keys = new Set();
 
     const canvas = s.canvas(W, H, draw);
     const game = Hub.loop(1 / 120, step, draw);
-
-    function reset() {
-      paddleX = W / 2;
-      balls = 3;
-      level = 1;
-      score = 0;
-      keys.clear();
-      s.paused = false;
-      buildLevel();
-      s.closeOverlay();
-      s.hint('Move with the mouse or arrow keys. Click or press Space to launch. Esc pauses.', 'Drag to move. Tap to launch the ball.');
-      game.start();
-      s.updateButtons();
-    }
 
     function buildLevel() {
       bricks = [];
@@ -93,8 +79,7 @@
         balls--;
         if (balls) return holdBall();
         showInfo();
-        game.stop();
-        s.gameOver('Game over', score);
+        s.finish({ title: 'Game over', score });
       }
     }
 
@@ -115,6 +100,7 @@
       else ball.vy = Math.sign(ball.y - cy) * Math.abs(ball.vy);
 
       score += (ROWS - b.row) * 10;
+      s.score(score);
       showInfo();
       if (!bricks.length) {
         level++;
@@ -123,6 +109,7 @@
     }
 
     function draw() {
+      if (!bricks) return;
       drawField(canvas.ctx, W, H);
       for (const b of bricks) drawBrick(canvas.ctx, b);
       drawPaddle(canvas.ctx, paddleX, PADDLE.y);
@@ -141,15 +128,10 @@
     s.on(s.stage, 'pointerdown', e => { if (game.running && !s.blocked) movePaddle(canvas.at(e).x); });
     s.on(s.stage, 'click', launch);
 
-    reset();
-
-    return {
-      canPause: () => game.running,
-      pause: () => { keys.clear(); game.stop(); },
-      resume: () => game.start(),
-      restart: () => { game.stop(); reset(); },
-      destroy: () => game.stop()
-    };
+    s.hint('Move with the mouse or arrow keys. Click or press Space to launch.', 'Drag to move. Tap to launch the ball.');
+    buildLevel();
+    game.start();
+    return { start: game.start, stop: () => { keys.clear(); game.stop(); } };
   }
 
   function drawField(ctx, w, height) {
@@ -180,9 +162,12 @@
     name: 'Breakout',
     about: 'Clear every brick with three balls.',
     field: '#1c4fb0',
+    help: { keys: [['Mouse or arrows', 'Move'], ['Click or Space', 'Launch the ball']], touch: [['Drag', 'Move'], ['Tap', 'Launch the ball']] },
     scored: true,
+    duo: 'turns',
+    online: { max: 10, rule: 'score', seconds: 120, timed: true, scoreWord: 'points' },
     previewStart: 0.7,
-    mount,
+    play,
     preview(ctx, w, height, t) {
       const scale = w / W, floor = height / scale;
       ctx.scale(scale, scale);
