@@ -1,7 +1,7 @@
 {
   "name": "game-hub",
-  "version": "4.0.0",
-  "description": "Game Hub: browser games with a FastAPI + MongoDB backend",
+  "version": "5.0.0",
+  "description": "Game Hub: free browser games to play alone, on one device or online",
   "scripts": {
     "setup": "python -m pip install -r backend/requirements.txt",
     "start": "python backend/main.py",

@@ -6,80 +6,51 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#1b1642">
-  <meta name="description" content="Play Pong, Snake, Breakout, 2048 and Tic-tac-toe in your browser.">
+  <meta name="description" content="Free browser games to play alone, on one device, or online with friends. No sign-up.">
   <title>Game Hub</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%231b1642'/%3E%3Ccircle cx='32' cy='22' r='14' fill='%23ffcf33'/%3E%3Crect x='28' y='30' width='8' height='16' fill='%23f7f3ff'/%3E%3Crect x='12' y='44' width='40' height='12' rx='3' fill='%23f7f3ff'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23ffcf33'/%3E%3Cpath d='M16 14h10v13h12V14h10v36H38V36H26v14H16z' fill='%231b1642'/%3E%3C/svg%3E">
   <link rel="manifest" href="manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap">
+  <!-- Loaded on the side, so a slow font server never holds up the games. -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800;900&display=swap" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="bar">
-  <a class="brand" href="#/">Game Hub</a>
+  <a class="logo" href="#/" aria-label="Game Hub, all games">Game<span>Hub</span></a>
   <p class="game-info" id="gameInfo" role="status" hidden></p>
   <div class="bar-actions" id="gameActions" hidden>
     <button class="btn-quiet" id="pauseBtn" type="button">Pause</button>
     <button class="btn-quiet" id="restartBtn" type="button">Restart</button>
     <a class="btn-quiet" href="#/">Quit</a>
   </div>
-  <nav class="bar-actions" id="siteNav" aria-label="Main">
-    <a class="btn-quiet" href="#/leaderboard">Leaderboard</a>
-    <a class="btn-quiet" id="statsLink" href="#/stats" hidden>My stats</a>
-    <button class="btn-quiet" id="signOutBtn" type="button" hidden>Sign out</button>
-    <button class="btn-coin small" id="signInBtn" type="button">Sign in</button>
-  </nav>
+  <form class="bar-actions" id="joinForm">
+    <label for="joinCode">Have a room code?</label>
+    <input id="joinCode" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="0000" autocomplete="off" required>
+    <button class="btn-coin small" type="submit">Join</button>
+  </form>
 </header>
 
 <main>
   <section class="view" id="homeView" aria-label="Games" hidden>
     <div class="tiles" id="tiles"></div>
   </section>
-
   <section class="view" id="playView" hidden>
     <div class="stage" id="stage"></div>
     <p class="hint" id="gameHint"></p>
   </section>
-
-  <section class="view page" id="leaderboardView" hidden>
-    <h1>Leaderboard</h1>
-    <div class="tabs" id="boardTabs"></div>
-    <div id="board"></div>
-  </section>
-
-  <section class="view page" id="statsView" hidden>
-    <h1 id="statsName">My stats</h1>
-    <div id="stats"></div>
-  </section>
 </main>
 
-<dialog class="card" id="authDialog" aria-labelledby="authTitle">
-  <form id="authForm">
-    <h2 id="authTitle">Sign in</h2>
-    <p class="note" id="authNote" hidden></p>
-    <label>Username
-      <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
-    </label>
-    <label id="displayNameField" hidden>Name shown to other players
-      <input name="display_name" autocomplete="nickname" maxlength="30">
-    </label>
-    <label>Password
-      <input name="password" type="password" autocomplete="current-password" required>
-    </label>
-    <p class="error" id="authError" role="alert" hidden></p>
-    <button class="btn-coin" type="submit" id="authSubmit">Sign in</button>
-    <div class="row">
-      <button class="btn-quiet" type="button" id="authSwitch">Create an account</button>
-      <button class="btn-quiet" type="button" id="authClose">Cancel</button>
-    </div>
-  </form>
-</dialog>
-
 <script src="config.js"></script>
+<script src="online.js"></script>
 <script src="script.js"></script>
+<script src="arena.js"></script>
 <!-- Each game is one file. Their order here is their order on the home screen. -->
+<script src="games/karts.js"></script>
+<script src="games/chase.js"></script>
+<script src="games/shooter.js"></script>
 <script src="games/pong.js"></script>
 <script src="games/snake.js"></script>
 <script src="games/breakout.js"></script>

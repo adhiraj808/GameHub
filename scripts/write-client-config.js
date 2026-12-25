@@ -5,8 +5,8 @@ const path = require('path');
 
 const server = (process.env.PONG_SERVER_URL || '').trim().replace(/\/+$/, '');
 const config = server
-    ? { API_URL: `${server}/api`, WS_URL: `${server.replace(/^http/, 'ws')}/ws` }
-    : { API_URL: '', WS_URL: '' };
+    ? { WS_URL: `${server.replace(/^http/, 'ws')}/ws` }
+    : { WS_URL: '' };
 
 fs.writeFileSync(
     path.resolve(__dirname, '..', 'client', 'config.js'),
@@ -16,5 +16,5 @@ fs.writeFileSync(
 if (server) {
     console.log(`The page will use the server at ${server}`);
 } else {
-    console.warn('PONG_SERVER_URL is not set. Accounts, leaderboards and online play need it.');
+    console.warn('PONG_SERVER_URL is not set. Online play needs it.');
 }

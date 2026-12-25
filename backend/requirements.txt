@@ -1,10 +1,4 @@
 fastapi==0.115.6
 uvicorn[standard]==0.34.0
 websockets==14.1
-motor==3.6.0
-pydantic==2.10.4
 python-dotenv==1.0.1
-python-jose[cryptography]==3.5.0
-passlib[bcrypt]==1.7.4
-# passlib 1.7.4 can't hash passwords with bcrypt 5, so keep this pinned.
-bcrypt==4.0.1

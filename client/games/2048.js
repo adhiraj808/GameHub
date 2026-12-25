@@ -45,35 +45,14 @@
     return { moves, points, changed };
   }
 
-  function mount(s) {
-    let tiles, moves, progress, score, reached, over;
+  function play(s) {
+    let tiles = [], moves = null, progress = 0, score = 0, reached = false, over = false;
 
     const canvas = s.canvas(SIZE, SIZE, draw);
     const animation = Hub.loop(1 / 120, dt => {
       progress = Math.min(1, progress + dt / SLIDE);
       if (progress === 1) land();
     }, draw);
-
-    function reset() {
-      saveUnfinished();
-      animation.stop();
-      tiles = [];
-      moves = null;
-      score = 0;
-      reached = over = false;
-      addTile();
-      addTile();
-      s.closeOverlay();
-      s.info('0');
-      s.hint('Slide with the arrow keys or W A S D. Equal tiles join together.', 'Swipe to slide. Equal tiles join together.');
-      draw();
-      s.updateButtons();
-    }
-
-    /** Leaving or restarting halfway still counts what you scored. */
-    function saveUnfinished() {
-      if (score && !over) s.saveScore(score);
-    }
 
     function addTile() {
       const free = [];
@@ -83,7 +62,7 @@
       tiles.push({ ...free[Math.floor(Math.random() * free.length)], v: Math.random() < 0.9 ? 2 : 4 });
     }
 
-    function play(direction) {
+    function go(direction) {
       if (s.blocked || over) return;
       if (moves) land(); // a fast player shouldn't have to wait for the animation
       if (s.blocked || over) return;
@@ -92,6 +71,7 @@
       moves = result.moves;
       score += result.points;
       s.info(score.toLocaleString());
+      s.score(score);
       progress = 0;
       animation.start();
     }
@@ -104,17 +84,10 @@
       draw();
       if (!['up', 'down', 'left', 'right'].some(d => slide(tiles, d).changed)) {
         over = true;
-        s.gameOver('No moves left', score);
+        s.finish({ title: 'No moves left', score });
       } else if (!reached && tiles.some(t => t.v >= 2048)) {
         reached = true;
-        s.overlay({
-          title: 'You made 2048',
-          text: 'Keep going to raise your score, or start again.',
-          buttons: [
-            { label: 'Keep going', onClick: () => s.closeOverlay() },
-            { label: 'New game', onClick: reset }
-          ]
-        });
+        s.hint('You made 2048! Keep going to raise your score.');
       }
     }
 
@@ -128,16 +101,17 @@
 
     s.onKey((code, e) => {
       if (!KEYS[code]) return false;
-      if (!e.repeat) play(KEYS[code]);
+      if (!e.repeat) go(KEYS[code]);
       return true;
     });
-    s.onSwipe(play);
-    reset();
+    s.onSwipe(go);
 
-    return {
-      restart: reset,
-      destroy: () => { animation.stop(); saveUnfinished(); }
-    };
+    s.info('0');
+    s.hint('Slide with the arrow keys or W A S D. Equal tiles join together.', 'Swipe to slide. Equal tiles join together.');
+    addTile();
+    addTile();
+    draw();
+    return { destroy: () => animation.stop() };
   }
 
   function drawBoard(ctx) {
@@ -165,9 +139,12 @@
     name: '2048',
     about: 'Slide and join tiles to reach 2048.',
     field: '#b04a0c',
+    help: { keys: [['Arrows or W A S D', 'Slide the tiles']], touch: [['Swipe', 'Slide the tiles']] },
     scored: true,
+    duo: 'turns',
+    online: { max: 10, rule: 'score', seconds: 120, timed: true, scoreWord: 'points' },
     previewStart: 0.2,
-    mount,
+    play,
     preview(ctx, w, height, t) {
       // Two rows of the board: the top pair slides together, waits, and starts over.
       const p = Math.min(1, Math.max(0, (t % 2.4) - 0.5) / 0.25);
