@@ -1,7 +1,7 @@
 import mimetypes
 import sys
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
@@ -23,6 +23,12 @@ async def healthz():
         "rooms": len(rooms.rooms),
         "players": sum(len(r.players) for r in rooms.rooms.values()),
     }
+
+
+@app.get("/config.js")
+async def page_config():
+    """A page that came from this server plays online here too. client/config.js is for pages hosted elsewhere."""
+    return Response("window.APP_CONFIG = { WS_URL: '' };\n", media_type="text/javascript", headers={"Cache-Control": "no-cache"})
 
 
 class Client(StaticFiles):
@@ -49,6 +55,7 @@ if __name__ == "__main__":
         "main:app",
         host=HOST,
         port=PORT,
+        workers=1,  # rooms live in memory, so there can be only one copy, even if Render asks for more
         reload=reload,
         reload_dirs=[str(BASE_DIR / "backend")] if reload else None,
     )

@@ -70,17 +70,26 @@ This is the simplest way, and the free plan is enough. Create a new Web Service 
 | Start command | `python backend/main.py` |
 | Health check path | `/healthz` |
 
-There is nothing else to set. On the free plan the server sleeps when nobody is playing, so the first visitor waits for it to wake up.
+Render may choose Node by itself, so check the language before you create it. There is nothing else to set. On the free plan the server sleeps when nobody is playing, so the first visitor waits for it to wake up.
 
 Run only one copy of the server. Rooms live in its memory, so two copies would not see each other's rooms.
 
-### The page somewhere else
+### The page on Cloudflare Pages
 
-The page is plain files, so it can also be hosted on its own, for example on Vercel. Online play still needs the server.
+While the free Render server sleeps, its page takes about a minute to open. You can put the page on [Cloudflare Pages](https://pages.cloudflare.com) too. It opens at once there, and only the online rooms wait for Render.
 
 1. Set up the server on Render as above.
-2. On Vercel, set the environment variable `PONG_SERVER_URL` to your Render address.
-3. Set the build command to `npm run build:vercel` and the output directory to `.`
+2. Put its address in `client/config.js`. It starts with `wss://` and ends with `/ws`. Only pages hosted elsewhere use it. On your computer and on Render, the Python server always uses itself.
+3. Create a Cloudflare Pages project from this repository:
+
+| Setting | Value |
+| --- | --- |
+| Production branch | `main` |
+| Framework preset | None |
+| Build command | Leave it empty |
+| Build output directory | `client` |
+
+Any other host for plain files works too. If you don't want to edit `client/config.js`, set the environment variable `PONG_SERVER_URL` to your Render address and use `npm run build:vercel` as the build command.
 
 ### Settings
 
@@ -96,7 +105,7 @@ All are optional. On your computer they go in a file called `.env`. Copy `.env.e
 
 | What you see | What to do |
 | --- | --- |
-| `No module named 'fastapi'` | Run `npm run setup`. |
+| `No module named 'fastapi'` | Run `npm run setup`. If you see it on Render, change the runtime to Python 3. |
 | The port is already in use | Another program is using port 8000. Put `PORT=8001` in `.env` and open http://localhost:8001. |
 | "Can't reach the game server" | The server has stopped, or `client/config.js` has the wrong address. |
 | "No room has that code" | The code is wrong, or everyone left and the room is gone. |
@@ -111,14 +120,14 @@ client/                 the page
   online.js             the connection to the server
   arena.js              driving, walls and controls for the games seen from above
   style.css
-  config.js             the server's address, only needed if it is hosted elsewhere
+  config.js             where the online rooms are, if the page is hosted elsewhere
   games/                one file per game
 backend/                the server
   main.py               starts it
   rooms.py              online rooms
   config.py             reads the settings
 docs/adding-a-game.md   how to add your own game
-scripts/                sets the server address for Vercel
+scripts/                sets the server address during a build, if you need that
 server/server.js        the old Node server, no longer used
 ```
 
