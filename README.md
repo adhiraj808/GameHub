@@ -1,98 +1,145 @@
 # Game Hub
 
-Browser games in one place: Pong, Snake, Breakout, 2048 and Tic-tac-toe.
+Five browser games in one place: Pong, Snake, Breakout, 2048 and Tic-tac-toe. They work on computers and phones.
 
-You can play everything without an account. Signing in saves your best scores and puts you on the leaderboards. Pong can also be played online with a 4-digit room code.
+![The Game Hub home screen, with a card for each game](docs/home.png)
+
+- **Play straight away.** No account needed.
+- **Save your scores.** Sign in to keep your best scores and join the leaderboards.
+- **Play Pong online.** Host a room and share its 4-digit code.
 
 The page is plain JavaScript with no build step. The server is Python (FastAPI) with MongoDB.
 
-## Run it
+## Run it on your computer
 
-You need Python 3.10 or newer and Node.js.
+You need [Python](https://www.python.org/downloads/) 3.10 to 3.13 and [Node.js](https://nodejs.org). Python 3.14 does not work yet, because one of the packages doesn't support it.
 
 ```bash
-npm run setup    # installs the Python packages, once
-npm start        # then open http://localhost:8000
+git clone https://github.com/adhiraj808/ping-pong-game.git
+cd ping-pong-game
+npm run setup
+npm start
 ```
 
-Use `npm run dev` while working on the server. It restarts when you change a file in `backend/`.
+Then open http://localhost:8000.
+
+`npm run setup` installs the Python packages, so you only run it once. While working on the server, use `npm run dev` instead of `npm start`: it restarts when you change a file in `backend/`.
 
 ## Turn on accounts and leaderboards
 
-These need a MongoDB database. Without one the server still runs and every game still works.
+These need a MongoDB database. Without one, the server still runs and every game still works.
 
 1. Create a free database at [MongoDB Atlas](https://www.mongodb.com/atlas), or install MongoDB on your computer.
-2. Copy `.env.example` to `.env` and set `MONGO_URI`.
-3. Restart. The server prints `Connected to MongoDB`.
+2. Copy `.env.example` to `.env` and set `MONGO_URI` to your database address.
+3. Restart the server. It prints `Connected to MongoDB`.
 
-## Play Pong online
+### Settings
 
-One player picks **Host online** and shares the code. The other picks **Join online**. The host's browser runs the match, so the host has to keep the game window visible. To try it alone, use two windows side by side, not two tabs.
+All of these go in `.env`, and all are optional.
 
-## Add a game
+| Name | What it does | If you leave it out |
+| --- | --- | --- |
+| `MONGO_URI` | Address of your MongoDB database | `mongodb://localhost:27017` |
+| `DB_NAME` | Database name | `pong_db` |
+| `JWT_SECRET` | Keeps sign-ins secure. Use a long random text. | One is created and kept in `backend/.jwt_secret` |
+| `CORS_ORIGINS` | Other websites that may use this server, separated by commas | Only pages on this computer |
+| `HOST`, `PORT` | Where the server listens | `0.0.0.0`, `8000` |
 
-1. Create `client/games/yourgame.js`:
+## Controls
 
-   ```js
-   Hub.register({
-     id: 'yourgame',
-     name: 'Your game',
-     about: 'One line for the home screen.',
-     field: '#3b2a8c',            // the game's colour
-     scored: true,                // keep a best score
-     preview(ctx, w, h, t) {},    // draw the picture on the home screen
-     mount(s) {
-       const canvas = s.canvas(600, 400, draw);
-       const game = Hub.loop(1 / 60, step, draw);
-       function step(dt) { /* move things; at the end call s.gameOver('Game over', score) */ }
-       function draw() { /* draw on canvas.ctx, in 600 x 400 units */ }
-       game.start();
-       return {
-         canPause: () => game.running,
-         pause: () => game.stop(),
-         resume: () => game.start(),
-         restart() { /* reset everything, then s.closeOverlay() and game.start() */ },
-         destroy: () => game.stop()
-       };
-     }
-   });
-   ```
+| Game | Keyboard and mouse | Touch |
+| --- | --- | --- |
+| Pong | W and S, or the up and down arrows. With two players, left uses W and S and right uses the arrows. | Drag up and down |
+| Snake | Arrow keys or W A S D | Swipe |
+| Breakout | Mouse, or the left and right arrows. Click or Space launches the ball. | Drag, then tap to launch |
+| 2048 | Arrow keys or W A S D | Swipe |
+| Tic-tac-toe | Click a square | Tap a square |
 
-2. Add a `<script>` line for it at the bottom of `client/index.html`.
-3. If it keeps a score, add it to `backend/games.py` with the highest score that is possible.
+Esc pauses Pong, Snake and Breakout. Online Pong can't be paused.
 
-`client/games/snake.js` is a good one to copy from.
+### Playing Pong online
+
+One player picks **Host online** and shares the code. The other picks **Join online** and types it in. Both need to have the same server open.
+
+The host's browser runs the match, so the host has to keep the game window visible. To try it on your own, use two windows side by side, not two tabs.
 
 ## Put it online
 
-**Everything on one server (simplest).** On Render, create a Web Service with the Python runtime:
+### Everything on Render
 
-- Build command: `pip install -r backend/requirements.txt`
-- Start command: `python backend/main.py`
-- Health check path: `/healthz`
-- Environment variables: `MONGO_URI` and `JWT_SECRET`
+This is the simplest way. Create a new Web Service from this repository:
 
-**Page on Vercel, server on Render.** Set up the server as above, and add `CORS_ORIGINS` with your Vercel address. On Vercel, set `PONG_SERVER_URL` to the Render address, the build command to `npm run build:vercel` and the output directory to `.`
+| Setting | Value |
+| --- | --- |
+| Language | Python 3 |
+| Build command | `pip install -r backend/requirements.txt` |
+| Start command | `python backend/main.py` |
+| Health check path | `/healthz` |
+| Environment variables | `MONGO_URI` and `JWT_SECRET` |
 
-## Files
+The `.python-version` file makes Render use Python 3.12. Keep it: Render's own default is 3.14, which doesn't work yet.
+
+Always set `JWT_SECRET` here. Without it, everyone is signed out each time the server is redeployed.
+
+### Page on Vercel, server on Render
+
+1. Set up the server on Render as above, and also set `CORS_ORIGINS` to your Vercel address, such as `https://my-hub.vercel.app`.
+2. On Vercel, set the environment variable `PONG_SERVER_URL` to your Render address.
+3. Set the build command to `npm run build:vercel` and the output directory to `.`
+
+## If something goes wrong
+
+| What you see | What to do |
+| --- | --- |
+| `No module named 'fastapi'` | Run `npm run setup`. |
+| `MongoDB is not available` | The games still work. For accounts, check `MONGO_URI` in `.env`. On Atlas, also allow your IP address under Network Access. |
+| The port is already in use | Another program is using port 8000. Put `PORT=8001` in `.env` and open http://localhost:8001. |
+| `Can't reach the server` on the page | The server has stopped, or `client/config.js` points to the wrong address. |
+| Online Pong says it is waiting for the host | The host's game window is hidden or minimised. |
+
+## How it is organised
 
 ```text
-client/
-  index.html        the page
-  script.js         navigation, accounts, scores, pause and game-over screens
+client/                 the page
+  index.html
+  script.js             navigation, accounts, scores, pause and game-over screens
   style.css
-  games/            one file per game
-backend/
-  main.py           starts the server
-  games.py          which games keep a high score
-  routers/          accounts, scores, leaderboards, stats, online Pong
-server/server.js    the old Node server, no longer used
+  config.js             the server's address, only needed if it is hosted elsewhere
+  games/                one file per game
+backend/                the server
+  main.py               starts it
+  config.py             reads the settings
+  database.py           connects to MongoDB
+  games.py              which games keep a high score
+  routers/              accounts, scores, leaderboards, stats, online Pong
+docs/adding-a-game.md   how to add your own game
+scripts/                sets the server address for Vercel
+server/server.js        the old Node server, no longer used
 ```
 
-## A note on scores
+### Add your own game
 
-Single-player games run in the browser, so the server can only refuse scores that are impossible. A determined player could still send a fake one. Online Pong results are saved by the server, and only for the two players in the room.
+Each game is one file. [Adding a game](docs/adding-a-game.md) walks through a complete example.
+
+### API
+
+The server lists every request it accepts at http://localhost:8000/docs.
+
+| Request | What it does | Sign-in needed |
+| --- | --- | --- |
+| `POST /api/auth/register` | Create an account | No |
+| `POST /api/auth/login` | Sign in | No |
+| `GET /api/leaderboard?game=snake` | Top players of a game | No |
+| `POST /api/scores` | Save a score | Yes |
+| `GET /api/stats/me` | Your best scores and Pong record | Yes |
+| `GET /api/matches/history` | Your online Pong matches | Yes |
+| `GET /healthz` | Whether the server and database are up | No |
+| `/ws` | WebSocket for online Pong | No |
+
+### Can players cheat?
+
+Snake, Breakout and 2048 run in the player's browser, so the server can only refuse scores that are impossible. Someone determined could still send a fake one. In online Pong, the server saves the result, and only for the two players in the room, but it trusts the score the host's browser reports.
 
 ## License
 
-MIT
+[MIT](LICENSE). You can use, change and share this project, as long as you keep the copyright notice.
