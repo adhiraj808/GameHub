@@ -1,22 +1,14 @@
 {
   "name": "ping-pong-game",
-  "version": "1.0.0",
-  "description": "A modern ping-pong game featuring Online Multiplayer, Local PvP, and AI modes with a responsive UI.",
-  "main": "server/server.js",
+  "version": "4.0.0",
+  "description": "Game Hub: browser games with a FastAPI + MongoDB backend",
   "scripts": {
-    "start": "node server/server.js",
-    "build:vercel": "node scripts/write-client-config.js",
-    "check": "node --check server/server.js && node --check client/script.js",
-    "test": "npm run check"
+    "setup": "python -m pip install -r backend/requirements.txt",
+    "start": "python backend/main.py",
+    "dev": "python backend/main.py --reload",
+    "build:vercel": "node scripts/write-client-config.js"
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "engines": {
-    "node": ">=18"
-  },
-  "dependencies": {
-    "ws": "^8.20.0"
-  }
+  "license": "ISC"
 }

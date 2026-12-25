@@ -1,11 +1,11 @@
 {
-  "name": "Pong Game - Enhanced Edition",
-  "short_name": "Pong",
-  "description": "Classic arcade ping-pong game with modern UI and Online Multiplayer",
+  "name": "Game Hub",
+  "short_name": "Game Hub",
+  "description": "Pong, Snake, Breakout, 2048 and Tic-tac-toe in one place",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0f0c29",
-  "theme_color": "#0f0c29",
+  "background_color": "#1b1642",
+  "theme_color": "#1b1642",
   "orientation": "any",
   "scope": "./",
   "icons": [

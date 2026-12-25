@@ -1,251 +1,89 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#0f0c29">
-    <meta name="msapplication-navbutton-color" content="#0f0c29">
-    <meta name="format-detection" content="telephone=no">
-    <link rel="icon"
-        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f172a'/%3E%3Crect x='10' y='18' width='6' height='28' rx='3' fill='%234ecdc4'/%3E%3Crect x='48' y='18' width='6' height='28' rx='3' fill='%23ff6b6b'/%3E%3Ccircle cx='32' cy='32' r='5' fill='white'/%3E%3C/svg%3E"
-        type="image/svg+xml">
-    <title>Pong Game - Enhanced Edition</title>
-    <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
-    <link rel="manifest" href="manifest.json">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#1b1642">
+  <meta name="description" content="Play Pong, Snake, Breakout, 2048 and Tic-tac-toe in your browser.">
+  <title>Game Hub</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%231b1642'/%3E%3Ccircle cx='32' cy='22' r='14' fill='%23ffcf33'/%3E%3Crect x='28' y='30' width='8' height='16' fill='%23f7f3ff'/%3E%3Crect x='12' y='44' width='40' height='12' rx='3' fill='%23f7f3ff'/%3E%3C/svg%3E">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-    <div class="game-container">
-        <!-- Main Menu -->
-        <div id="menu" class="menu">
-            <div class="game-logo">
-                <h1>🏓PONG</h1>
-                <p class="subtitle">Classic Arcade Revival</p>
-            </div>
 
-            <div class="menu-buttons">
-                <div class="match-settings">
-                    <label for="matchPoint">🏆 Match Point:</label>
-                    <select id="matchPoint" class="setting-dropdown">
-                        <option value="5">First to 5</option>
-                        <option value="10" selected>First to 10</option>
-                        <option value="15">First to 15</option>
-                        <option value="custom">Custom</option>
-                    </select>
-                    <input type="number" id="customMatchPoint" class="setting-input hidden" min="1" max="99" value="21">
-                </div>
+<header class="bar">
+  <a class="brand" href="#/">Game Hub</a>
+  <p class="game-info" id="gameInfo" role="status" hidden></p>
+  <div class="bar-actions" id="gameActions" hidden>
+    <button class="btn-quiet" id="pauseBtn" type="button">Pause</button>
+    <button class="btn-quiet" id="restartBtn" type="button">Restart</button>
+    <a class="btn-quiet" href="#/">Quit</a>
+  </div>
+  <nav class="bar-actions" id="siteNav" aria-label="Main">
+    <a class="btn-quiet" href="#/leaderboard">Leaderboard</a>
+    <a class="btn-quiet" id="statsLink" href="#/stats" hidden>My stats</a>
+    <button class="btn-quiet" id="signOutBtn" type="button" hidden>Sign out</button>
+    <button class="btn-coin small" id="signInBtn" type="button">Sign in</button>
+  </nav>
+</header>
 
-                <button id="vsPlayer" class="menu-btn primary" data-touch-action="manipulation">
-                    <span class="btn-icon">👥</span>
-                    <span class="btn-text">Local PvP</span>
-                </button>
+<main>
+  <section class="view" id="homeView" aria-label="Games" hidden>
+    <div class="tiles" id="tiles"></div>
+  </section>
 
-                <button id="hostGame" class="menu-btn primary" data-touch-action="manipulation">
-                    <span class="btn-icon">🌐</span>
-                    <span class="btn-text">Host Online</span>
-                </button>
+  <section class="view" id="playView" hidden>
+    <div class="stage" id="stage"></div>
+    <p class="hint" id="gameHint"></p>
+  </section>
 
-                <button id="joinGame" class="menu-btn primary" data-touch-action="manipulation">
-                    <span class="btn-icon">🔗</span>
-                    <span class="btn-text">Join Online</span>
-                </button>
+  <section class="view page" id="leaderboardView" hidden>
+    <h1>Leaderboard</h1>
+    <div class="tabs" id="boardTabs"></div>
+    <div id="board"></div>
+  </section>
 
-                <div id="aiOptions" class="ai-options">
-                    <button id="vsAI" class="menu-btn secondary" data-touch-action="manipulation">
-                        <span class="btn-icon">🤖</span>
-                        <span class="btn-text">Play vs AI</span>
-                    </button>
-                </div>
-            </div>
+  <section class="view page" id="statsView" hidden>
+    <h1 id="statsName">My stats</h1>
+    <div id="stats"></div>
+  </section>
+</main>
 
-            <div class="menu-footer">
-                <p class="version">v3.0 Online</p>
-                <p class="features">🌐 Online Play • 🎮 Touch • 🌈 Modern UI</p>
-            </div>
-        </div>
-
-        <!-- Online Multiplayer Modal -->
-        <div id="onlineModal" class="modal hidden">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2 id="onlineModalTitle">🌐 Online Game</h2>
-                    <p id="onlineModalStatus" class="modal-subtitle">Connecting...</p>
-                </div>
-
-                <div id="joinSection" class="hidden">
-                    <input type="text" id="roomCodeInput" placeholder="Enter 4-digit code" maxlength="4"
-                        autocomplete="off" spellcheck="false">
-                    <button id="confirmJoinBtn" class="menu-btn primary">Join Room</button>
-                </div>
-
-                <div id="hostSection" class="hidden">
-                    <div class="score-value" style="margin: 20px auto; font-family: monospace;" id="displayRoomCode">
-                        ----</div>
-                    <p class="modal-subtitle">Share this code with your opponent</p>
-                </div>
-
-                <div class="modal-footer">
-                    <button id="cancelOnline" class="cancel-btn">Back to Menu</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Game Interface -->
-        <div id="gameUI" class="game-ui hidden">
-            <!-- Game Header -->
-            <div class="game-header">
-                <div class="game-info">
-                    <h2 class="game-title">🏓 PONG BATTLE</h2>
-                    <p class="game-mode" id="gameModeDisplay">Player vs Player</p>
-                </div>
-
-                <div class="game-controls">
-                    <button id="homeBtn" class="control-btn" data-touch-action="manipulation" aria-label="Back to main menu"
-                        title="Back to Menu">
-                        <span class="btn-icon">🏠</span>
-                    </button>
-                    <button id="pauseBtn" class="control-btn" data-touch-action="manipulation" aria-label="Pause game"
-                        title="Pause">
-                        <span class="btn-icon">⏸️</span>
-                    </button>
-                    <button id="restartBtn" class="control-btn" data-touch-action="manipulation" aria-label="Restart game"
-                        title="Restart">
-                        <span class="btn-icon">🔄</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Score Display -->
-            <div class="score">
-                <div class="player-score">
-                    <div class="player-label">Player 1</div>
-                    <span id="player1Score" class="score-value">0</span>
-                </div>
-
-                <div class="vs-indicator">
-                    <span class="vs-text">VS</span>
-                </div>
-
-                <div class="player-score">
-                    <div class="player-label">Player 2</div>
-                    <span id="player2Score" class="score-value">0</span>
-                </div>
-            </div>
-
-            <!-- Game Canvas -->
-            <div class="canvas-container">
-                <canvas id="gameCanvas" data-touch-action="none">Your browser doesn't support HTML5 Canvas</canvas>
-            </div>
-
-            <!-- Mobile Touch Controls -->
-            <div class="mobile-controls">
-                <p class="mobile-hint">Drag your side of the board, or hold a pad below.</p>
-                <div class="touch-zones">
-                    <div class="touch-zone left-zone" id="leftTouchZone">
-                        <div class="zone-label">Player 1</div>
-                        <div class="zone-instructions">
-                            <div class="touch-arrow up">⬆️</div>
-                            <div class="touch-arrow down">⬇️</div>
-                        </div>
-                    </div>
-                    <div class="touch-zone right-zone" id="rightTouchZone">
-                        <div class="zone-label">Player 2</div>
-                        <div class="zone-instructions">
-                            <div class="touch-arrow up">⬆️</div>
-                            <div class="touch-arrow down">⬇️</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Game Controls Info -->
-            <div class="controls">
-                <div class="control-section">
-                    <h3>🎮 Controls</h3>
-                    <div class="control-grid">
-                        <div class="control-item">
-                            <span class="control-key">W / S</span>
-                            <span class="control-desc">Player 1 (Left)</span>
-                        </div>
-                        <div class="control-item">
-                            <span class="control-key">↑ / ↓</span>
-                            <span class="control-desc">Player 2 (Right)</span>
-                        </div>
-                        <div class="control-item">
-                            <span class="control-key">ESC</span>
-                            <span class="control-desc">Pause Game</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="touch-info">
-                    <p>📱 Touch the left/right side of the screen to control paddles</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Difficulty Selection Modal -->
-        <div id="difficultyModal" class="modal hidden">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2>🎯 Select Difficulty</h2>
-                    <p class="modal-subtitle">Choose your AI opponent's skill level</p>
-                </div>
-
-                <div class="difficulty-buttons">
-                    <button data-difficulty="easy" class="difficulty-btn easy" data-touch-action="manipulation">
-                        <span class="difficulty-icon">😊</span>
-                        <span class="difficulty-name">Easy</span>
-                        <span class="difficulty-desc">Beginner friendly</span>
-                    </button>
-
-                    <button data-difficulty="medium" class="difficulty-btn medium" data-touch-action="manipulation">
-                        <span class="difficulty-icon">😐</span>
-                        <span class="difficulty-name">Medium</span>
-                        <span class="difficulty-desc">Balanced challenge</span>
-                    </button>
-
-                    <button data-difficulty="hard" class="difficulty-btn hard" data-touch-action="manipulation">
-                        <span class="difficulty-icon">😈</span>
-                        <span class="difficulty-name">Hard</span>
-                        <span class="difficulty-desc">Expert level</span>
-                    </button>
-                </div>
-
-                <div class="modal-footer">
-                    <button id="cancelDifficulty" class="cancel-btn" data-touch-action="manipulation">Cancel</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Game Over Modal -->
-        <div id="gameOverModal" class="modal hidden">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2 id="winnerTitle">🎉 Player 1 Wins!</h2>
-                    <p id="finalScore" class="modal-subtitle">Score: 10 - 5</p>
-                </div>
-                <div class="menu-buttons">
-                    <button id="playAgainBtn" class="menu-btn primary">
-                        <span class="btn-icon">🔄</span>
-                        <span class="btn-text">Play Again</span>
-                    </button>
-                    <button id="backToMenuBtn" class="menu-btn secondary">
-                        <span class="btn-icon">🏠</span>
-                        <span class="btn-text">Back to Menu</span>
-                    </button>
-                </div>
-            </div>
-        </div>
+<dialog class="card" id="authDialog" aria-labelledby="authTitle">
+  <form id="authForm">
+    <h2 id="authTitle">Sign in</h2>
+    <p class="note" id="authNote" hidden></p>
+    <label>Username
+      <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    </label>
+    <label id="displayNameField" hidden>Name shown to other players
+      <input name="display_name" autocomplete="nickname" maxlength="30">
+    </label>
+    <label>Password
+      <input name="password" type="password" autocomplete="current-password" required>
+    </label>
+    <p class="error" id="authError" role="alert" hidden></p>
+    <button class="btn-coin" type="submit" id="authSubmit">Sign in</button>
+    <div class="row">
+      <button class="btn-quiet" type="button" id="authSwitch">Create an account</button>
+      <button class="btn-quiet" type="button" id="authClose">Cancel</button>
     </div>
+  </form>
+</dialog>
 
-    <script src="config.js"></script>
-    <script src="script.js"></script>
+<script src="config.js"></script>
+<script src="script.js"></script>
+<!-- Each game is one file. Their order here is their order on the home screen. -->
+<script src="games/pong.js"></script>
+<script src="games/snake.js"></script>
+<script src="games/breakout.js"></script>
+<script src="games/2048.js"></script>
+<script src="games/tictactoe.js"></script>
 </body>
-
 </html>

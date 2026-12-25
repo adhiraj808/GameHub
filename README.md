@@ -1,88 +1,98 @@
-# 🏓 Pong Game - Online Multiplayer Edition
+# Game Hub
 
-A modern, high-performance Pong game featuring Online Multiplayer, Local PvP, and AI modes. Built with pure JavaScript, HTML5 Canvas, and WebSockets for real-time competitive gameplay.
+Browser games in one place: Pong, Snake, Breakout, 2048 and Tic-tac-toe.
 
-## 🚀 Features
+You can play everything without an account. Signing in saves your best scores and puts you on the leaderboards. Pong can also be played online with a 4-digit room code.
 
-- 🌐 **Online Multiplayer**: Host or join rooms using 4-digit codes
-- 👥 **Local PvP**: Play with a friend on the same device
-- 🤖 **AI Opponent**: Three difficulty levels (Easy, Medium, Hard)
-- 📱 **Mobile Optimized**: Responsive design with intuitive touch controls
-- 🌈 **Modern UI**: Neon aesthetics with smooth animations and transitions
-- ⚡ **Low Latency**: Optimized WebSocket communication for online play
+The page is plain JavaScript with no build step. The server is Python (FastAPI) with MongoDB.
 
-## 🎮 How to Play
+## Run it
 
-### Local Play
-1. Start the app with `npm start`.
-2. Open `http://localhost:3000` in your browser.
-3. Select **Local PvP** or **Play vs AI**.
-4. Controls:
-   - **Player 1 (Left)**: `W` (Up) / `S` (Down)
-   - **Player 2 (Right)**: `↑` (Up) / `↓` (Down)
+You need Python 3.10 or newer and Node.js.
 
-### Online Multiplayer
-1. Start the multiplayer server:
-   ```bash
-   npm start
-   ```
-2. Open `http://localhost:3000` on two different tabs or devices on your network.
-3. **To Host**: Click **Host Online**, share the 4-digit code.
-4. **To Join**: Click **Join Online**, enter the code.
-
-## 🛠️ Technical Setup
-
-### Installation
 ```bash
-npm install
+npm run setup    # installs the Python packages, once
+npm start        # then open http://localhost:8000
 ```
 
-### Running the Server
-```bash
-npm start
-```
+Use `npm run dev` while working on the server. It restarts when you change a file in `backend/`.
 
-## 🚢 Deployment
+## Turn on accounts and leaderboards
 
-### Recommended: Render Web Service
-Use Render as a **Web Service** so the Node server and WebSocket multiplayer run in the same long-lived process.
+These need a MongoDB database. Without one the server still runs and every game still works.
 
-- Build Command: `npm install`
-- Start Command: `npm start`
-- Health Check Path: `/healthz`
-- Node Version: `18` or newer
+1. Create a free database at [MongoDB Atlas](https://www.mongodb.com/atlas), or install MongoDB on your computer.
+2. Copy `.env.example` to `.env` and set `MONGO_URI`.
+3. Restart. The server prints `Connected to MongoDB`.
 
-### Vercel Note
-Vercel is a good fit for static frontends, but this project uses a custom long-running Node WebSocket server. If you deploy this exact app to Vercel, the static UI can load, but online multiplayer will need an external realtime provider or a separate WebSocket server.
+## Play Pong online
 
-### Vercel Frontend + Render Backend
-For Vercel, deploy this repo as the frontend and deploy the same repo separately on Render as the WebSocket backend.
+One player picks **Host online** and shares the code. The other picks **Join online**. The host's browser runs the match, so the host has to keep the game window visible. To try it alone, use two windows side by side, not two tabs.
 
-1. Deploy backend on Render as a Web Service.
-2. Copy the Render URL, for example `https://your-pong-server.onrender.com`.
-3. In Vercel, add an environment variable:
-   ```text
-   PONG_WS_URL=wss://your-pong-server.onrender.com
+## Add a game
+
+1. Create `client/games/yourgame.js`:
+
+   ```js
+   Hub.register({
+     id: 'yourgame',
+     name: 'Your game',
+     about: 'One line for the home screen.',
+     field: '#3b2a8c',            // the game's colour
+     scored: true,                // keep a best score
+     preview(ctx, w, h, t) {},    // draw the picture on the home screen
+     mount(s) {
+       const canvas = s.canvas(600, 400, draw);
+       const game = Hub.loop(1 / 60, step, draw);
+       function step(dt) { /* move things; at the end call s.gameOver('Game over', score) */ }
+       function draw() { /* draw on canvas.ctx, in 600 x 400 units */ }
+       game.start();
+       return {
+         canPause: () => game.running,
+         pause: () => game.stop(),
+         resume: () => game.start(),
+         restart() { /* reset everything, then s.closeOverlay() and game.start() */ },
+         destroy: () => game.stop()
+       };
+     }
+   });
    ```
-4. In Vercel project settings, use:
-   ```text
-   Build Command: npm run build:vercel
-   Output Directory: .
-   ```
-5. Deploy. The Vercel frontend will use `client/config.js` to connect online multiplayer to the Render WebSocket server.
 
-## 📂 Project Structure
+2. Add a `<script>` line for it at the bottom of `client/index.html`.
+3. If it keeps a score, add it to `backend/games.py` with the highest score that is possible.
+
+`client/games/snake.js` is a good one to copy from.
+
+## Put it online
+
+**Everything on one server (simplest).** On Render, create a Web Service with the Python runtime:
+
+- Build command: `pip install -r backend/requirements.txt`
+- Start command: `python backend/main.py`
+- Health check path: `/healthz`
+- Environment variables: `MONGO_URI` and `JWT_SECRET`
+
+**Page on Vercel, server on Render.** Set up the server as above, and add `CORS_ORIGINS` with your Vercel address. On Vercel, set `PONG_SERVER_URL` to the Render address, the build command to `npm run build:vercel` and the output directory to `.`
+
+## Files
 
 ```text
-├── client/
-│   ├── index.html      # Main game entry point
-│   ├── style.css       # Styles and animations
-│   ├── script.js       # Core game logic
-│   └── manifest.json   # PWA manifest
-├── server/
-│   └── server.js       # WebSocket relay server
-└── package.json        # Dependencies and scripts
+client/
+  index.html        the page
+  script.js         navigation, accounts, scores, pause and game-over screens
+  style.css
+  games/            one file per game
+backend/
+  main.py           starts the server
+  games.py          which games keep a high score
+  routers/          accounts, scores, leaderboards, stats, online Pong
+server/server.js    the old Node server, no longer used
 ```
 
-## 📜 License
-MIT License
+## A note on scores
+
+Single-player games run in the browser, so the server can only refuse scores that are impossible. A determined player could still send a fake one. Online Pong results are saved by the server, and only for the two players in the room.
+
+## License
+
+MIT
