@@ -15,8 +15,8 @@ The page is plain JavaScript with no build step. The server is Python (FastAPI) 
 You need [Python](https://www.python.org/downloads/) 3.10 to 3.13 and [Node.js](https://nodejs.org). Python 3.14 does not work yet, because one of the packages doesn't support it.
 
 ```bash
-git clone https://github.com/adhiraj808/ping-pong-game.git
-cd ping-pong-game
+git clone https://github.com/adhiraj808/game-hub.git
+cd game-hub
 npm run setup
 npm start
 ```

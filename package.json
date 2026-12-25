@@ -1,5 +1,5 @@
 {
-  "name": "ping-pong-game",
+  "name": "game-hub",
   "version": "4.0.0",
   "description": "Game Hub: browser games with a FastAPI + MongoDB backend",
   "scripts": {
