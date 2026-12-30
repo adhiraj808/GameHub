@@ -724,7 +724,7 @@ const Hub = (() => {
     const playing = Boolean(game || joining || hosting);
     $('homeView').hidden = playing;
     $('playView').hidden = !playing;
-    $('joinForm').hidden = playing;
+    $('hostLink').hidden = $('joinForm').hidden = playing;
     $('gameActions').hidden = !playing;
     $('gameInfo').hidden = !playing;
     document.body.classList.toggle('playing', playing);
@@ -750,13 +750,11 @@ const Hub = (() => {
     renderTiles();
     document.fonts?.addEventListener('loadingdone', () => previews.forEach(drawPreview));
 
-    // The code box is in the top bar and below the games.
-    document.querySelectorAll('.join-form').forEach(form => form.addEventListener('submit', e => {
+    $('joinForm').addEventListener('submit', e => {
       e.preventDefault();
-      const code = form.querySelector('input');
-      go(`#/join/${code.value}`);
-      code.value = '';
-    }));
+      go(`#/join/${$('joinCode').value}`);
+      $('joinCode').value = '';
+    });
 
     // Blur after a click, or the next Space press would press the button again.
     $('pauseBtn').addEventListener('click', e => { e.currentTarget.blur(); run?.setPaused(true); });

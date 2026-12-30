@@ -26,7 +26,8 @@
     <button class="btn-quiet" id="restartBtn" type="button">Restart</button>
     <a class="btn-quiet" href="#/">Quit</a>
   </div>
-  <form class="bar-actions join-form" id="joinForm">
+  <a class="btn-coin small" id="hostLink" href="#/host">Host a room</a>
+  <form class="bar-actions" id="joinForm">
     <label for="joinCode">Have a room code?</label>
     <input id="joinCode" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="0000" autocomplete="off" required>
     <button class="btn-coin small" type="submit">Join</button>
@@ -36,18 +37,6 @@
 <main>
   <section class="view" id="homeView" aria-label="Games" hidden>
     <div class="tiles" id="tiles"></div>
-    <div class="friends">
-      <div class="friends-text">
-        <h2>Play with friends</h2>
-        <p>Host a room and send them the code. They join from their own phone or computer.</p>
-      </div>
-      <a class="btn-coin" href="#/host">Host a room</a>
-      <form class="join-form">
-        <label for="friendCode">Got a code?</label>
-        <input id="friendCode" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="0000" autocomplete="off" required>
-        <button class="btn-plain" type="submit">Join</button>
-      </form>
-    </div>
   </section>
   <section class="view" id="playView" hidden>
     <div class="stage" id="stage"></div>
