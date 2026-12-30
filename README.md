@@ -34,7 +34,7 @@ Then open http://localhost:8000.
 
 ## Playing online
 
-1. Pick a game, then **Host online**, and type a name.
+1. Click **Host a room** on the home page, pick a game and type a name. **Host online** in a game's own menu does the same.
 2. Send your friends the 4-digit code, or use **Copy link**.
 3. Press **Start** when everyone is in.
 

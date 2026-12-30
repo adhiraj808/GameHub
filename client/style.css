@@ -47,9 +47,6 @@ button { border: 0; cursor: pointer; touch-action: manipulation; }
 .logo span { padding: .1875rem .375rem .25rem; border-radius: 6px; background: var(--coin); color: var(--ink); }
 .game-info { font-weight: 600; font-variant-numeric: tabular-nums; }
 .bar-actions { display: flex; align-items: center; gap: .25rem; margin-left: auto; }
-#joinForm { gap: .75rem; }
-#joinForm label { font-weight: 600; }
-#joinForm input { width: 5rem; padding: .375rem .5rem; text-align: center; letter-spacing: .1em; }
 
 /* ---- Buttons ---- */
 
@@ -66,10 +63,19 @@ button { border: 0; cursor: pointer; touch-action: manipulation; }
 .btn-quiet { padding: .5rem .75rem; background: none; font-weight: 600; }
 .btn-quiet:hover { background: rgba(255, 255, 255, .12); }
 
-/* ---- Home: the tiles ---- */
+/* ---- Home: play with friends, and the tiles ---- */
 
 main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 #homeView { width: 100%; max-width: 82rem; margin: 0 auto; padding: .5rem clamp(1rem, 3vw, 2rem) 2rem; }
+.friends {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .875rem 1.75rem;
+  margin-bottom: 1rem; padding: 1rem 1.25rem; border: 2px solid var(--line); border-radius: 8px;
+}
+.friends-text { flex: 1 1 20rem; }
+.friends-text p { margin-top: .25rem; color: var(--soft); line-height: 1.35; }
+#joinForm { display: flex; align-items: center; gap: .625rem; }
+#joinForm label { font-weight: 600; white-space: nowrap; }
+#joinForm input { width: 5rem; text-align: center; letter-spacing: .1em; }
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
 .tile {
   display: flex; flex-direction: column; overflow: hidden; border-radius: 8px; padding-bottom: .875rem;
@@ -173,10 +179,10 @@ main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 input, select { width: 100%; padding: .625rem .75rem; border: 2px solid var(--line); border-radius: 6px; background: #120e30; font-weight: 600; }
 input::placeholder { color: #8b81c9; }
 .card label { display: block; font-weight: 600; }
-.card label input { margin-top: .25rem; }
+.card label input, .card label select { margin-top: .25rem; }
 .card .inline { display: flex; align-items: center; justify-content: center; gap: .75rem; }
 .card .inline input { width: 5rem; margin: 0; text-align: center; }
-.card .inline select { width: auto; min-width: 0; max-width: 100%; }
+.card .inline select { width: auto; margin: 0; min-width: 0; max-width: 100%; }
 
 /* ---- Big screens: everything grows a little ---- */
 
@@ -194,9 +200,11 @@ input::placeholder { color: #8b81c9; }
   .logo { font-size: 1.375rem; }
   .bar-actions { gap: 0; }
   .bar-actions .btn-quiet { padding: .5rem; }
-  #joinForm { gap: .5rem; }
-  #joinForm label { font-size: .875rem; line-height: 1.15; max-width: 5.5rem; text-align: right; }
-  #joinForm input { width: 4.25rem; }
+  .friends { padding: .875rem; gap: .75rem; margin-bottom: .75rem; }
+  .friends-text { flex-basis: 100%; }
+  .friends > .btn-coin { flex: 1 1 100%; }
+  #joinForm { flex: 1; }
+  #joinForm input { flex: 1; min-width: 4rem; }
   .playing .game-info { order: 1; width: 100%; font-size: .9375rem; }
   .playing .game-info.plain { display: none; }
   .clock b { font-size: 1.25rem; }
@@ -210,6 +218,10 @@ input::placeholder { color: #8b81c9; }
 /* A phone on its side: give the height to the game. */
 @media (max-height: 30rem) and (min-width: 30rem) {
   .bar { flex-wrap: nowrap; padding-block: .25rem; }
+  .friends { flex-wrap: nowrap; margin-bottom: .75rem; padding: .5rem .875rem; }
+  .friends-text { flex-basis: auto; }
+  .friends-text p { display: none; }
+  .friends > .btn-coin, #joinForm { flex: none; }
   .playing .game-info { order: 0; flex: 1; width: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; }
   .playing .hint { display: none; }
   .card { padding: .75rem 1rem; width: min(100%, 26rem); }
@@ -221,6 +233,10 @@ input::placeholder { color: #8b81c9; }
   .stack { gap: .5rem; }
   .board { width: 7.5rem; font-size: .75rem; padding: .25rem .5rem; }
   .ttt { width: min(100%, 100dvh - 5rem); }
+}
+@media (max-height: 30rem) and (min-width: 30rem) and (max-width: 40rem) {
+  .friends { justify-content: space-between; }
+  .friends-text { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .btn-coin, .btn-plain { transition: transform 60ms, box-shadow 60ms; }
