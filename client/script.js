@@ -468,15 +468,14 @@ const Hub = (() => {
   const listNames = names => new Intl.ListFormat('en').format(names);
 
   /** Ask for a name once, then carry on. */
-  function withName(title, then, back, text, ...fields) {
+  function withName(title, then, back) {
     const name = h('input', { value: tab.get('name') || '', maxLength: 16, required: true, autocomplete: 'nickname', placeholder: 'Your name' });
     showCard({
       title,
-      text,
       content: h('form', {
         class: 'stack',
         onsubmit: e => { e.preventDefault(); tab.set('name', name.value.trim()); then(name.value.trim()); }
-      }, ...fields, h('label', {}, 'Name other players will see', name),
+      }, h('label', {}, 'Name other players will see', name),
       h('button', { class: 'btn-coin', type: 'submit' }, 'Continue'), button('Back', back))
     });
   }
@@ -505,16 +504,6 @@ const Hub = (() => {
   function hostRoom(game) {
     const back = () => showMenu(game);
     withName('Host online', name => connect({ type: 'create', name, game: game.id, max: game.online.max }, back), back);
-  }
-
-  /** "Host a room" on the home screen: pick the game here instead of opening it first. */
-  function hostAnyGame(chosen = games[0].id) {
-    const pick = h('select', {}, games.map(g =>
-      h('option', { value: g.id, selected: g.id === chosen }, `${g.name} (up to ${g.online.max} players)`)));
-    withName('Host a room', name => {
-      const game = gameOf(pick.value);
-      connect({ type: 'create', name, game: game.id, max: game.online.max }, () => hostAnyGame(game.id));
-    }, () => go('#/'), 'You get a code to send to your friends.', h('label', {}, 'Game', pick));
   }
 
   function joinRoom(code, back) {
@@ -713,17 +702,17 @@ const Hub = (() => {
     const [, view, id] = hash.split('/');
     const game = view === 'play' ? gameOf(id) : null;
     const joining = view === 'join' && /^\d{4}$/.test(id || '');
-    const hosting = view === 'host';
-    if (!game && !joining && !hosting && hash !== '#/') return go('#/');
+    if (!game && !joining && hash !== '#/') return go('#/');
 
     const inRoom = game && Online.room?.game === game.id;
     if (!inRoom) Online.leave();
     closeRun();
     closeCard();
 
-    const playing = Boolean(game || joining || hosting);
+    const playing = Boolean(game || joining);
     $('homeView').hidden = playing;
     $('playView').hidden = !playing;
+    $('joinForm').hidden = playing;
     $('gameActions').hidden = !playing;
     $('gameInfo').hidden = !playing;
     document.body.classList.toggle('playing', playing);
@@ -737,11 +726,10 @@ const Hub = (() => {
       setHint();
       if (inRoom) showLobby();
       else showMenu(game);
-    } else if (joining || hosting) {
+    } else if (joining) {
       $('gameInfo').textContent = '';
       setHint();
-      if (hosting) hostAnyGame();
-      else joinRoom(id, () => go('#/'));
+      joinRoom(id, () => go('#/'));
     }
   }
 
